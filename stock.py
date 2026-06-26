@@ -80,14 +80,29 @@ class Stock:
     # { "<item_name>": <quantity> }
     def get_summary(self):
         items: dict[str, int] = {}
-
-        # Replay the event log to rebuild current quantities.
-        for event in self.events:
-            if isinstance(event, ItemAdded):
-                items[event.name] = items.get(event.name, 0) + 1
-            elif isinstance(event, ItemRemoved):
-                # Quantity never drops below zero.
-                items[event.name] = max(0, items.get(event.name, 0) - 1)
+        # หากไม่มี event เลย
+                if not self.events:
+                    return items
+        
+                # ตรวจสอบชนิดข้อมูลของ events
+                if not isinstance(self.events, list):
+                    raise TypeError("events must be a list")
+        
+                for event in self.events:
+        
+                    # ข้ามค่า None
+                    if event is None:
+                        continue
+        
+                    if isinstance(event, ItemAdded):
+                        items[event.name] = items.get(event.name, 0) + 1
+        
+                    elif isinstance(event, ItemRemoved):
+                        items[event.name] = items.get(event.name, 0) - 1
+        
+                        # ไม่ให้จำนวนติดลบ
+                        if items[event.name] <= 0:
+                            items.pop(event.name)
 
         return items
 
